@@ -1,0 +1,63 @@
+
+# =====================================
+# goBook Backend - Global Git Ignore
+# =====================================
+
+# Java and Maven
+target/
+*.class
+*.jar
+*.war
+*.ear
+*.jar.original
+!**/.mvn/wrapper/maven-wrapper.jar
+
+# Logs
+*.log
+logs/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Security and secrets
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+
+# Local Spring Boot configuration
+application-local.properties
+application-local.yml
+application-local.yaml
+application-secrets.properties
+application-secrets.yml
+application-secrets.yaml
+
+# REST Client private configuration
+*.local.http
+*.local.json
+.vscode/rest-client.env.json
+
+# IDEs and editors
+.idea/
+.vscode/
+.settings/
+.history/
+.classpath
+.project
+*.iml
+
+# Docker local configuration
+docker-compose.override.yml
+docker-compose.override.yaml
+
+# Testing
+coverage/
+
+# Operating system
+.DS_Store
+Thumbs.db

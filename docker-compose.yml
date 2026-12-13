@@ -1,0 +1,36 @@
+
+name: gobook
+
+services:
+  postgres:
+    image: postgres:17
+    container_name: gobook-postgres
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_USER: gobook_admin
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?Required}
+      POSTGRES_DB: postgres
+
+    ports:
+      - "127.0.0.1:5432:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gobook_admin -d postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+    networks:
+      - gobook-network
+
+volumes:
+  postgres_data:
+
+networks:
+  gobook-network:
+    driver: bridge

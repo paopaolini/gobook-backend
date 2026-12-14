@@ -25,4 +25,6 @@ public interface ReviewRepository extends JpaRepository<Review, UUID> {
     /** Promedio calculado exclusivamente con reseñas de goBook; null si no hay reseñas. */
     @Query("select avg(r.rating) from Review r where r.bookId = :bookId")
     Double findAverageRatingByBookId(@Param("bookId") UUID bookId);
+
+    long countByBookId(UUID bookId);
 }

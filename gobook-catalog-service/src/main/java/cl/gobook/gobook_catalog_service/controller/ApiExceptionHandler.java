@@ -35,6 +35,16 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         return problem(HttpStatus.BAD_REQUEST, e.getMessage(), "INVALID_REQUEST");
     }
 
+    @ExceptionHandler(cl.gobook.gobook_catalog_service.service.ConflictException.class)
+    ProblemDetail conflict(cl.gobook.gobook_catalog_service.service.ConflictException e) {
+        return problem(HttpStatus.CONFLICT, e.getMessage(), e.code());
+    }
+
+    @ExceptionHandler(cl.gobook.gobook_catalog_service.service.GenreNotFoundException.class)
+    ProblemDetail genreNotFound(cl.gobook.gobook_catalog_service.service.GenreNotFoundException e) {
+        return problem(HttpStatus.NOT_FOUND, "Genre not found.", "GENRE_NOT_FOUND");
+    }
+
     @ExceptionHandler(ExternalProviderUnavailableException.class)
     ProblemDetail providerUnavailable(ExternalProviderUnavailableException e) {
         return problem(HttpStatus.SERVICE_UNAVAILABLE,

@@ -33,7 +33,10 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
  * - Health check público sin detalles.
  * - /api/v1/** requiere el scope gobook-api/access.
  * - /api/v1/security/admin requiere además ROLE_ADMIN.
- * - Catálogo (/api/v1/books/**, /api/v1/genres) requiere además ROLE_READER o ROLE_ADMIN.
+ * - Catálogo, perfil, biblioteca y reseñas (/api/v1/books/**, /api/v1/genres,
+ *   /api/v1/me/**, /api/v1/reviews/**) requieren además ROLE_READER o ROLE_ADMIN.
+ * - Administración (/api/v1/admin/**) requiere ROLE_ADMIN.
+ * - /api/v1/internal/** se deniega siempre (solo comunicación entre servicios).
  * - Cualquier otra ruta se deniega (política restrictiva por defecto).
  * - 401 ante token ausente o inválido; 403 ante permisos insuficientes.
  */
@@ -63,7 +66,12 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/actuator/health").permitAll()
                         .requestMatchers("/api/v1/security/admin")
                         .access(allOf(hasAuthority(requiredScope), hasRole(ADMIN_ROLE)))
-                        .requestMatchers("/api/v1/books", "/api/v1/books/**", "/api/v1/genres")
+                        // Endpoints internos de los microservicios: nunca expuestos por el BFF.
+                        .requestMatchers("/api/v1/internal/**").denyAll()
+                        .requestMatchers("/api/v1/admin/**")
+                        .access(allOf(hasAuthority(requiredScope), hasRole(ADMIN_ROLE)))
+                        .requestMatchers("/api/v1/books", "/api/v1/books/**", "/api/v1/genres",
+                                "/api/v1/me/**", "/api/v1/reviews/**")
                         .access(allOf(hasAuthority(requiredScope), hasAnyRole(READER_ROLE, ADMIN_ROLE)))
                         .requestMatchers("/api/v1/**").hasAuthority(requiredScope)
                         .anyRequest().denyAll())

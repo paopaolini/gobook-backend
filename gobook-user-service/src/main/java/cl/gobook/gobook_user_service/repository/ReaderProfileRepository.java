@@ -14,4 +14,7 @@ public interface ReaderProfileRepository extends JpaRepository<ReaderProfile, UU
     Optional<ReaderProfile> findByUsername(String username);
 
     boolean existsByUsername(String username);
+
+    /** Consulta por lotes de nombres de usuario (reseñas agregadas por el BFF). */
+    java.util.List<ReaderProfile> findByUserIdIn(java.util.Collection<UUID> userIds);
 }

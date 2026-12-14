@@ -1,6 +1,7 @@
 package cl.gobook.gobook_catalog_service.security;
 
 import static org.springframework.security.authorization.AuthorityAuthorizationManager.hasAnyRole;
+import static org.springframework.security.authorization.AuthorityAuthorizationManager.hasRole;
 import static org.springframework.security.authorization.AuthorityAuthorizationManager.hasAuthority;
 import static org.springframework.security.authorization.AuthorizationManagers.allOf;
 
@@ -53,6 +54,9 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers(HttpMethod.GET, "/actuator/health").permitAll()
+                        .requestMatchers("/api/v1/admin/**").access(allOf(
+                                hasAuthority(cognitoProperties.requiredScopeAuthority()),
+                                hasRole(ADMIN_ROLE)))
                         .requestMatchers("/api/**").access(allOf(
                                 hasAuthority(cognitoProperties.requiredScopeAuthority()),
                                 hasAnyRole(READER_ROLE, ADMIN_ROLE)))

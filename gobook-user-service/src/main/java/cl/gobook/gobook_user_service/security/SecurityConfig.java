@@ -1,5 +1,9 @@
 package cl.gobook.gobook_user_service.security;
 
+import static org.springframework.security.authorization.AuthorityAuthorizationManager.hasAnyRole;
+import static org.springframework.security.authorization.AuthorityAuthorizationManager.hasAuthority;
+import static org.springframework.security.authorization.AuthorizationManagers.allOf;
+
 import jakarta.servlet.DispatcherType;
 
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -25,7 +29,8 @@ import org.springframework.security.web.SecurityFilterChain;
  * - Cualquier otra ruta se deniega (política restrictiva por defecto).
  * - 401 ante token ausente o inválido; 403 ante permisos insuficientes.
  *
- * Las restricciones por rol se aplicarán con los endpoints de negocio.
+ * Sprints 6-7: /api/** exige además el rol READER o ADMIN. Los endpoints
+ * /api/v1/internal/** solo los consumen otros servicios (no los expone el BFF).
  */
 @Configuration
 @EnableWebSecurity
@@ -46,7 +51,9 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers(HttpMethod.GET, "/actuator/health").permitAll()
-                        .requestMatchers("/api/**").hasAuthority(cognitoProperties.requiredScopeAuthority())
+                        .requestMatchers("/api/**").access(allOf(
+                                hasAuthority(cognitoProperties.requiredScopeAuthority()),
+                                hasAnyRole("READER", "ADMIN")))
                         .anyRequest().denyAll())
                 .oauth2ResourceServer(oauth2 -> oauth2
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter)));

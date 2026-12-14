@@ -31,9 +31,11 @@ import jakarta.validation.constraints.Size;
 public class CatalogController {
 
     private final CatalogClient catalogClient;
+    private final ResponseAggregator aggregator;
 
-    public CatalogController(CatalogClient catalogClient) {
+    public CatalogController(CatalogClient catalogClient, ResponseAggregator aggregator) {
         this.catalogClient = catalogClient;
+        this.aggregator = aggregator;
     }
 
     /** API-009: cuerpo validado antes de reenviarlo. */
@@ -72,9 +74,11 @@ public class CatalogController {
         return catalogClient.get("/api/v1/books/search", Map.of(), query, jwt.getTokenValue());
     }
 
+    /** API-006 enriquecido con la valoración real de Reading Service. */
     @GetMapping("/api/v1/books/{id}")
     public ResponseEntity<byte[]> getBook(@PathVariable UUID id, @AuthenticationPrincipal Jwt jwt) {
-        return catalogClient.get("/api/v1/books/{id}", Map.of("id", id), null, jwt.getTokenValue());
+        ResponseEntity<byte[]> book = catalogClient.get("/api/v1/books/{id}", Map.of("id", id), null, jwt.getTokenValue());
+        return aggregator.withRating(book, id, jwt.getTokenValue());
     }
 
     @GetMapping("/api/v1/genres")

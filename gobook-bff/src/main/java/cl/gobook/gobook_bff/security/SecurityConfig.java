@@ -1,5 +1,6 @@
 package cl.gobook.gobook_bff.security;
 
+import static org.springframework.security.authorization.AuthorityAuthorizationManager.hasAnyRole;
 import static org.springframework.security.authorization.AuthorityAuthorizationManager.hasAuthority;
 import static org.springframework.security.authorization.AuthorityAuthorizationManager.hasRole;
 import static org.springframework.security.authorization.AuthorizationManagers.allOf;
@@ -32,6 +33,7 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
  * - Health check público sin detalles.
  * - /api/v1/** requiere el scope gobook-api/access.
  * - /api/v1/security/admin requiere además ROLE_ADMIN.
+ * - Catálogo (/api/v1/books/**, /api/v1/genres) requiere además ROLE_READER o ROLE_ADMIN.
  * - Cualquier otra ruta se deniega (política restrictiva por defecto).
  * - 401 ante token ausente o inválido; 403 ante permisos insuficientes.
  */
@@ -41,6 +43,7 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 public class SecurityConfig {
 
     static final String ADMIN_ROLE = "ADMIN";
+    static final String READER_ROLE = "READER";
 
     @Bean
     SecurityFilterChain securityFilterChain(
@@ -60,6 +63,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/actuator/health").permitAll()
                         .requestMatchers("/api/v1/security/admin")
                         .access(allOf(hasAuthority(requiredScope), hasRole(ADMIN_ROLE)))
+                        .requestMatchers("/api/v1/books", "/api/v1/books/**", "/api/v1/genres")
+                        .access(allOf(hasAuthority(requiredScope), hasAnyRole(READER_ROLE, ADMIN_ROLE)))
                         .requestMatchers("/api/v1/**").hasAuthority(requiredScope)
                         .anyRequest().denyAll())
                 .oauth2ResourceServer(oauth2 -> oauth2

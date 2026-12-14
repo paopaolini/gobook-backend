@@ -1,5 +1,6 @@
 package cl.gobook.gobook_catalog_service.repository;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -15,4 +16,7 @@ public interface BookExternalIdentifierRepository extends JpaRepository<BookExte
     Optional<BookExternalIdentifier> findByProviderAndExternalId(BookProviderType provider, String externalId);
 
     List<BookExternalIdentifier> findByBookId(UUID bookId);
+
+    /** API-007: detecta resultados externos ya importados (deduplicación). */
+    List<BookExternalIdentifier> findByProviderAndExternalIdIn(BookProviderType provider, Collection<String> externalIds);
 }

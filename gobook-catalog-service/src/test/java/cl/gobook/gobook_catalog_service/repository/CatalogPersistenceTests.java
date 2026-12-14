@@ -3,12 +3,14 @@ package cl.gobook.gobook_catalog_service.repository;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.util.List;
 import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
+import org.springframework.context.annotation.Import;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.PageRequest;
 
@@ -20,6 +22,8 @@ import cl.gobook.gobook_catalog_service.entity.Genre;
 import cl.gobook.gobook_catalog_service.enums.BookProviderType;
 import cl.gobook.gobook_catalog_service.enums.BookStatus;
 import cl.gobook.gobook_catalog_service.enums.GenreStatus;
+import cl.gobook.gobook_catalog_service.provider.BookProvider.ExternalWork;
+import cl.gobook.gobook_catalog_service.service.BookImportWriter;
 
 /**
  * Pruebas de persistencia contra el PostgreSQL local (gobook_catalog).
@@ -27,7 +31,69 @@ import cl.gobook.gobook_catalog_service.enums.GenreStatus;
  */
 @DataJpaTest(properties = "spring.jpa.hibernate.ddl-auto=validate")
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
+@Import(BookImportWriter.class)
 class CatalogPersistenceTests {
+
+    @Autowired
+    private BookImportWriter importWriter;
+
+    @Test
+    void seedMigrationProvidesTwelveInitialGenres() {
+        assertThat(genreRepository.findByStatusOrderByNameAsc(GenreStatus.ACTIVE))
+                .extracting(Genre::getName)
+                .contains("Ficción", "Fantasía", "Ciencia ficción", "Romance", "Misterio", "Terror",
+                        "Aventura", "Historia", "Biografía", "Poesía", "Ensayo", "Desarrollo personal");
+    }
+
+    @Test
+    void readerCatalogExcludesInactiveBooks() {
+        String marker = unique("Visible");
+        Genre genre = genreRepository.save(new Genre(unique("G"), null));
+        Book active = new Book(marker + " active", null, null);
+        active.addGenre(genre);
+        Book inactive = new Book(marker + " inactive", null, null);
+        inactive.addGenre(genre);
+        inactive.setStatus(BookStatus.INACTIVE);
+        bookRepository.saveAndFlush(active);
+        bookRepository.saveAndFlush(inactive);
+
+        assertThat(bookRepository.findDistinctByStatusAndGenresId(BookStatus.ACTIVE, genre.getId(), PAGE).getContent())
+                .extracting(Book::getId).containsExactly(active.getId());
+        assertThat(bookRepository.searchLocal(BookStatus.ACTIVE, "%" + marker.toLowerCase() + "%", true, "%", PAGE)
+                .getContent()).extracting(Book::getId).containsExactly(active.getId());
+    }
+
+    @Test
+    void localSearchFiltersByAuthorAndKeepsBooksWithoutAuthorsWhenNotFiltering() {
+        String marker = unique("Search");
+        String authorName = unique("Herbert");
+        Book withAuthor = new Book(marker + " one", null, null);
+        withAuthor.addAuthor(authorRepository.save(new Author(authorName, null)));
+        bookRepository.saveAndFlush(withAuthor);
+        Book withoutAuthor = bookRepository.saveAndFlush(new Book(marker + " two", null, null));
+
+        assertThat(bookRepository.searchLocal(BookStatus.ACTIVE, "%" + marker.toLowerCase() + "%", true, "%", PAGE)
+                .getTotalElements()).isEqualTo(2);
+        assertThat(bookRepository.searchLocal(BookStatus.ACTIVE, "%", false, "%" + authorName.toLowerCase() + "%", PAGE)
+                .getContent()).extracting(Book::getId).containsExactly(withAuthor.getId());
+        assertThat(withoutAuthor.getId()).isNotNull();
+    }
+
+    @Test
+    void importWriterPersistsWorkAndRejectsSecondImportOfSameExternalId() {
+        String externalId = "/works/OL" + Math.abs(UUID.randomUUID().getMostSignificantBits() % 1_000_000_000L) + "W";
+        ExternalWork work = new ExternalWork(externalId, unique("Imported"), "Synopsis", 1965,
+                List.of("Frank Herbert", "Frank Herbert"));
+
+        UUID bookId = importWriter.importWork(BookProviderType.OPEN_LIBRARY, work);
+
+        Book book = bookRepository.findById(bookId).orElseThrow();
+        assertThat(book.getAuthors()).hasSize(2); // autores no fusionados por nombre
+        assertThat(externalIdentifierRepository.findByProviderAndExternalId(BookProviderType.OPEN_LIBRARY, externalId))
+                .map(identifier -> identifier.getBook().getId()).contains(bookId);
+        assertThatThrownBy(() -> importWriter.importWork(BookProviderType.OPEN_LIBRARY, work))
+                .isInstanceOf(DataIntegrityViolationException.class);
+    }
 
     private static final PageRequest PAGE = PageRequest.of(0, 20);
 

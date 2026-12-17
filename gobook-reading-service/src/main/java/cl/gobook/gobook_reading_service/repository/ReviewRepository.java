@@ -27,4 +27,10 @@ public interface ReviewRepository extends JpaRepository<Review, UUID> {
     Double findAverageRatingByBookId(@Param("bookId") UUID bookId);
 
     long countByBookId(UUID bookId);
+
+    /** EP3: métricas del informe de lectura asíncrono. */
+    long countByUserId(UUID userId);
+
+    @Query("select avg(r.rating) from Review r where r.userId = :userId")
+    Double findAverageRatingByUserId(@Param("userId") UUID userId);
 }

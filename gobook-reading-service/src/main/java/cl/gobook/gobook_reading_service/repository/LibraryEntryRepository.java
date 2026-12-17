@@ -21,4 +21,9 @@ public interface LibraryEntryRepository extends JpaRepository<LibraryEntry, UUID
     Optional<LibraryEntry> findByUserIdAndBookId(UUID userId, UUID bookId);
 
     boolean existsByUserIdAndBookId(UUID userId, UUID bookId);
+
+    /** EP3: métricas del informe de lectura asíncrono. */
+    long countByUserId(UUID userId);
+
+    long countByUserIdAndStatus(UUID userId, ReadingStatus status);
 }

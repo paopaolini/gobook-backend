@@ -1,0 +1,51 @@
+# goBook - RabbitMQ local (EP3)
+# Archivo complementario: no altera el arranque base (PostgreSQL).
+# Uso:
+#   docker compose -f docker-compose.yml -f docker-compose.messaging.yml up -d --no-deps --pull never --no-build rabbitmq
+#
+# Seguridad:
+# - Puertos publicados solo en loopback (127.0.0.1).
+# - La contraseña de administración proviene del .env (no versionado).
+#   Limitación: queda en el entorno del contenedor (visible con privilegios Docker).
+# - Las contraseñas de los usuarios de aplicación NO se pasan al broker:
+#   infra/rabbitmq/rabbitmq-init.sh las recibe por stdin.
+
+services:
+  rabbitmq:
+    # RabbitMQ 4.4.2, imagen oficial fijada por el digest del índice multiplataforma.
+    image: docker.io/library/rabbitmq:4.4.2-management-alpine@sha256:53c360f1f7622315f4c38615bc3b6f52a4cbfe331f248049083e5a80a73be38a
+    container_name: gobook-rabbitmq
+    # El nombre del nodo depende del hostname; fijarlo conserva los datos del volumen.
+    hostname: gobook-rabbitmq
+    restart: unless-stopped
+
+    environment:
+      RABBITMQ_DEFAULT_USER: gobook_mq_admin
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_ADMIN_PASSWORD:?Required}
+      RABBITMQ_DEFAULT_VHOST: gobook
+
+    ports:
+      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:15672:15672"
+
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+      # SELinux (Enforcing): ':z' reetiqueta únicamente este archivo.
+      - ./infra/rabbitmq/rabbitmq-init.sh:/opt/gobook/rabbitmq-init.sh:ro,z
+      # Umbral absoluto de memoria (el nodo no detecta el límite del cgroup).
+      - ./infra/rabbitmq/conf.d/20-gobook-memory.conf:/etc/rabbitmq/conf.d/20-gobook-memory.conf:ro,z
+
+    healthcheck:
+      test: ["CMD-SHELL", "rabbitmq-diagnostics -q check_running && rabbitmq-diagnostics -q check_local_alarms"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+
+    mem_limit: 768m
+
+    networks:
+      - gobook-network
+
+volumes:
+  rabbitmq_data:

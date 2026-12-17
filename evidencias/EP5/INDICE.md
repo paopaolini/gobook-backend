@@ -13,7 +13,8 @@ Guía de reproducción: [`MESSAGING-EP5.md`](../../MESSAGING-EP5.md).
 | Consumidores con @KafkaListener (14%) | `AnalyticsListeners`; `05-grupos-consumidores.txt` (3 consumidores por grupo); `06` (`AnalyticsKafkaIntegrationTests`) |
 | Manejo de errores (12%) | `DefaultErrorHandler` + `FixedBackOff` + DLT; `03` (tópicos `.dlt` RF 3); `07-logs-dlt-pruebas.txt`; [`09-dlt-cluster.txt`](09-dlt-cluster.txt) (DLT en el clúster real: `InvalidEventException`) |
 | Retención, cleanup policy, particiones y replicación (12%) | `03-topicos.txt` (3 particiones, RF 3, ISR 3/3, líderes repartidos); `04` (retención 7 y 30 días, `delete` / `compact,delete`, min ISR 2); `02-cluster-brokers.txt` (`[1, 2, 3]`) |
-| Consumer groups (12%) | `05-grupos-consumidores.txt`: `gobook-analytics-reading`, `gobook-analytics-reviews` (independientes) y `gobook-analytics-dlt-audit` |
+| Flujo real extremo a extremo (Angular → Reading → Kafka → Analytics) | [`05b-grupos-tras-eventos.txt`](05b-grupos-tras-eventos.txt): 4 eventos de biblioteca (`LIBRARY_ENTRY_ADDED`, `READING_STATUS_CHANGED`) en una sola partición por clave `userId` y 1 `REVIEW_CREATED`; CURRENT-OFFSET = LOG-END-OFFSET, **lag 0** en ambos grupos |
+| Consumer groups (12%) | [`05b-grupos-tras-eventos.txt`](05b-grupos-tras-eventos.txt) (offsets y lag reales); `05-grupos-consumidores.txt`: `gobook-analytics-reading`, `gobook-analytics-reviews` (independientes) y `gobook-analytics-dlt-audit` |
 | Administración replicable de tópicos y grupos (6%) | Definiciones `NewTopic` en código; `08` (API admin: crear, describir, eliminar, grupos y lag) |
 | Clúster RabbitMQ de tres nodos | [`../EP3/08-cluster-rabbitmq.txt`](../EP3/08-cluster-rabbitmq.txt) |
 | Kafka con ZooKeeper, brokers y Kafka UI | [`../EP3/01-contenedores.txt`](../EP3/01-contenedores.txt) (5 contenedores Kafka sanos, puertos solo en 127.0.0.1); `capturas/` |
@@ -21,8 +22,9 @@ Guía de reproducción: [`MESSAGING-EP5.md`](../../MESSAGING-EP5.md).
 
 ## Pendiente de la validación funcional del propietario
 
-- `08-validacion-funcional.md`: resultados HTTP de Kafka Admin (pasos H de la guía) y eventos reales.
-- Recaptura de `05-grupos-consumidores.txt` **después** de generar eventos (offsets > 0, lag 0).
+- **PENDIENTE (no realizado al cierre):** `08-http-kafka-admin.txt`, resultados HTTP reales de Kafka Admin contra el clúster. Las referencias a `08` en la tabla corresponden a esta evidencia pendiente; la API está cubierta por pruebas automatizadas (`06`, 15/15).
+- **PENDIENTE (no realizado al cierre):** capturas de pantalla (`capturas/`).
+- Eventos reales desde Angular: **completado** (`05b-grupos-tras-eventos.txt`).
 
 ## Capturas que debe tomar el propietario (`capturas/`)
 

@@ -1,0 +1,19 @@
+# Grupos tras eventos reales desde Angular — 2026-12-16 21:50:19 -03
+
+GROUP                    TOPIC                 PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                                     HOST            CLIENT-ID
+gobook-analytics-reading gobook.reading.events 1          -               0               -               gobook-analytics-service-1-1f107d68-c930-4678-83c9-36547d97012d /172.19.0.1     gobook-analytics-service-1
+gobook-analytics-reading gobook.reading.events 0          4               4               0               gobook-analytics-service-0-92a337b1-8fee-445b-95ca-5a52198e77dd /172.19.0.1     gobook-analytics-service-0
+gobook-analytics-reading gobook.reading.events 2          -               0               -               gobook-analytics-service-2-ee3a30e4-70af-43c2-a68d-e19186a22630 /172.19.0.1     gobook-analytics-service-2
+GROUP                    TOPIC                PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                                     HOST            CLIENT-ID
+gobook-analytics-reviews gobook.review.events 0          -               0               -               gobook-analytics-service-0-5f44ebd4-7698-4f40-90d2-985abb3ebb33 /172.19.0.1     gobook-analytics-service-0
+gobook-analytics-reviews gobook.review.events 1          1               1               0               gobook-analytics-service-1-fda709ed-b32f-4ef9-bdad-9fa5e6b61c62 /172.19.0.1     gobook-analytics-service-1
+gobook-analytics-reviews gobook.review.events 2          1               1               0               gobook-analytics-service-2-a6484207-2fd9-4014-96b3-86d292296739 /172.19.0.1     gobook-analytics-service-2
+
+## Tipos de evento en gobook.reading.events p0 (solo campo type)
+"type":"LIBRARY_ENTRY_ADDED"
+"type":"READING_STATUS_CHANGED"
+"type":"LIBRARY_ENTRY_ADDED"
+"type":"READING_STATUS_CHANGED"
+## Tipo de evento en gobook.review.events p2 (solo campo type): reseña real 5/5 desde Angular
+"type":"REVIEW_CREATED"
+## gobook.review.events p1: mensaje de demostración demo-invalid (sin campo type) -> derivado al DLT (ver 09-dlt-cluster.txt)

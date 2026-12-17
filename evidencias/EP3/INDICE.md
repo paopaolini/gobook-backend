@@ -20,7 +20,7 @@ credenciales. Guía de reproducción: [`MESSAGING-EP3.md`](../../MESSAGING-EP3.m
 
 **Pendiente documentado:** regresión completa con Testcontainers aplazada tras la entrega por plazo (ver `06-pruebas-automatizadas.txt`).
 
-## Capturas que debe tomar el propietario (`capturas/`)
+## Capturas que debe tomar el propietario (`capturas/`) — PENDIENTES al cierre de la entrega
 
 1. Consola RabbitMQ `http://127.0.0.1:15672` → pestaña **Queues and Streams** (vhost `gobook`): las 6 colas quorum con consumidores.
 2. Pestaña **Exchanges** (vhost `gobook`): exchanges `gobook.*`.

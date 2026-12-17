@@ -1,0 +1,9 @@
+# Colas del vhost gobook — 2026-12-16 21:05:24 -03
+# Comando: rabbitmqctl list_queues -p gobook name type durable messages consumers
+name                                 type    durable  messages  consumers
+gobook.reports.generate.dlq          quorum  true     0         1
+gobook.notifications.dispatch.dlq    quorum  true     0         1
+gobook.notifications.dispatch.retry  quorum  true     0         0
+gobook.reports.generate              quorum  true     0         1
+gobook.notifications.dispatch        quorum  true     0         1
+gobook.reports.generate.retry        quorum  true     0         0

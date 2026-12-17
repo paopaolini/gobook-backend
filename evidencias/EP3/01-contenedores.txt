@@ -1,0 +1,23 @@
+# Contenedores, memoria y alarmas RabbitMQ — 2026-12-16 21:08:10 -03
+## docker ps
+gobook-kafka-ui  Up 2 hours  127.0.0.1:8090->8080/tcp
+gobook-kafka-3  Up 2 hours (healthy)  9092/tcp, 127.0.0.1:9094->9094/tcp
+gobook-kafka-2  Up 2 hours (healthy)  9092/tcp, 127.0.0.1:9093->9093/tcp
+gobook-kafka-1  Up 2 hours (healthy)  127.0.0.1:9092->9092/tcp
+gobook-zookeeper  Up 2 hours (healthy)  2888/tcp, 127.0.0.1:2181->2181/tcp, 3888/tcp
+gobook-rabbitmq  Up 3 hours (healthy)  4369/tcp, 5671/tcp, 127.0.0.1:5672->5672/tcp, 15671/tcp, 15691-15692/tcp, 25672/tcp, 127.0.0.1:15672->15672/tcp
+gobook-postgres  Up 3 days (healthy)  127.0.0.1:5432->5432/tcp
+## docker stats --no-stream
+gobook-kafka-ui  286.1MiB / 384MiB  0.01%
+gobook-kafka-3  405.1MiB / 640MiB  3.85%
+gobook-kafka-2  408.7MiB / 640MiB  7.15%
+gobook-kafka-1  407.1MiB / 640MiB  4.86%
+gobook-zookeeper  105.1MiB / 320MiB  0.05%
+gobook-rabbitmq  46.1MiB / 768MiB  0.19%
+gobook-postgres  73.04MiB / 15.44GiB  0.01%
+## rabbitmq-diagnostics check_local_alarms
+Node rabbit@gobook-rabbitmq reported no local alarms
+resultado_exit=0
+## rabbitmqctl environment: vm_memory_high_watermark
+482344960
+resultado_exit=0 (bytes; 482344960 = 460 MiB)

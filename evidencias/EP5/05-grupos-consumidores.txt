@@ -1,0 +1,27 @@
+# Grupos de consumidores ANTES de generar eventos (asignación de particiones; LOG-END-OFFSET=0) —2026-12-16 21:13:43 -03
+## kafka-consumer-groups --list
+gobook-analytics-reviews
+gobook-analytics-dlt-audit
+gobook-analytics-reading
+
+## kafka-consumer-groups --describe --group gobook-analytics-reading
+
+GROUP                    TOPIC                 PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                                     HOST            CLIENT-ID
+gobook-analytics-reading gobook.reading.events 1          -               0               -               gobook-analytics-service-1-1f107d68-c930-4678-83c9-36547d97012d /172.19.0.1     gobook-analytics-service-1
+gobook-analytics-reading gobook.reading.events 0          -               0               -               gobook-analytics-service-0-92a337b1-8fee-445b-95ca-5a52198e77dd /172.19.0.1     gobook-analytics-service-0
+gobook-analytics-reading gobook.reading.events 2          -               0               -               gobook-analytics-service-2-ee3a30e4-70af-43c2-a68d-e19186a22630 /172.19.0.1     gobook-analytics-service-2
+## kafka-consumer-groups --describe --group gobook-analytics-reviews
+
+GROUP                    TOPIC                PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                                     HOST            CLIENT-ID
+gobook-analytics-reviews gobook.review.events 0          -               0               -               gobook-analytics-service-0-5f44ebd4-7698-4f40-90d2-985abb3ebb33 /172.19.0.1     gobook-analytics-service-0
+gobook-analytics-reviews gobook.review.events 1          -               0               -               gobook-analytics-service-1-fda709ed-b32f-4ef9-bdad-9fa5e6b61c62 /172.19.0.1     gobook-analytics-service-1
+gobook-analytics-reviews gobook.review.events 2          -               0               -               gobook-analytics-service-2-a6484207-2fd9-4014-96b3-86d292296739 /172.19.0.1     gobook-analytics-service-2
+## kafka-consumer-groups --describe --group gobook-analytics-dlt-audit
+
+GROUP                      TOPIC                     PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                                     HOST            CLIENT-ID
+gobook-analytics-dlt-audit gobook.review.events.dlt  2          -               0               -               gobook-analytics-service-0-eec9449c-ed77-4956-b96e-e67d107d0019 /172.19.0.1     gobook-analytics-service-0
+gobook-analytics-dlt-audit gobook.reading.events.dlt 0          -               0               -               gobook-analytics-service-0-eec9449c-ed77-4956-b96e-e67d107d0019 /172.19.0.1     gobook-analytics-service-0
+gobook-analytics-dlt-audit gobook.reading.events.dlt 1          -               0               -               gobook-analytics-service-0-eec9449c-ed77-4956-b96e-e67d107d0019 /172.19.0.1     gobook-analytics-service-0
+gobook-analytics-dlt-audit gobook.review.events.dlt  0          -               0               -               gobook-analytics-service-0-eec9449c-ed77-4956-b96e-e67d107d0019 /172.19.0.1     gobook-analytics-service-0
+gobook-analytics-dlt-audit gobook.reading.events.dlt 2          -               0               -               gobook-analytics-service-0-eec9449c-ed77-4956-b96e-e67d107d0019 /172.19.0.1     gobook-analytics-service-0
+gobook-analytics-dlt-audit gobook.review.events.dlt  1          -               0               -               gobook-analytics-service-0-eec9449c-ed77-4956-b96e-e67d107d0019 /172.19.0.1     gobook-analytics-service-0

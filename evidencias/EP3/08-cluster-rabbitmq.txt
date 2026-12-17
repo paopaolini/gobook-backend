@@ -1,0 +1,118 @@
+# Clúster RabbitMQ de 3 nodos (proyecto gobook-rabbitmq-cluster) — 2026-12-16 21:30:33 -03
+## docker compose ps
+gobook-rmq-1  Up 35 seconds (healthy)  4369/tcp, 5671/tcp, 15671/tcp, 15691-15692/tcp, 25672/tcp, 127.0.0.1:5673->5672/tcp, 127.0.0.1:15673->15672/tcp
+gobook-rmq-2  Up 35 seconds (healthy)  4369/tcp, 5671/tcp, 15671/tcp, 15691-15692/tcp, 25672/tcp, 127.0.0.1:5674->5672/tcp, 127.0.0.1:15674->15672/tcp
+gobook-rmq-3  Up 36 seconds (healthy)  4369/tcp, 5671/tcp, 15671/tcp, 15691-15692/tcp, 25672/tcp, 127.0.0.1:5675->5672/tcp, 127.0.0.1:15675->15672/tcp
+
+## rabbitmqctl cluster_status (rmq-1)
+Basics
+
+Cluster name: rabbit@rmq-1
+Total CPU cores available cluster-wide: 24
+
+Cluster Tags
+
+(none)
+
+Disk Nodes
+
+rabbit@rmq-1
+rabbit@rmq-2
+rabbit@rmq-3
+
+Running Nodes
+
+rabbit@rmq-1
+rabbit@rmq-2
+rabbit@rmq-3
+
+Versions
+
+rabbit@rmq-1: RabbitMQ 4.4.2 on Erlang 29.2
+rabbit@rmq-2: RabbitMQ 4.4.2 on Erlang 29.2
+rabbit@rmq-3: RabbitMQ 4.4.2 on Erlang 29.2
+
+CPU Cores
+
+Node: rabbit@rmq-1, available CPU cores: 8
+Node: rabbit@rmq-2, available CPU cores: 8
+Node: rabbit@rmq-3, available CPU cores: 8
+
+Maintenance status
+
+Node: rabbit@rmq-1, status: not under maintenance
+Node: rabbit@rmq-2, status: not under maintenance
+Node: rabbit@rmq-3, status: not under maintenance
+
+Alarms
+
+(none)
+
+Network Partitions
+
+(none)
+
+Listeners
+
+Node: rabbit@rmq-1, interface: [::], port: 15692, protocol: http/prometheus, purpose: Prometheus exporter API over HTTP
+Node: rabbit@rmq-1, interface: [::], port: 15672, protocol: http, purpose: HTTP API
+Node: rabbit@rmq-1, interface: [::], port: 25672, protocol: clustering, purpose: inter-node and CLI tool communication
+Node: rabbit@rmq-1, interface: [::], port: 5672, protocol: amqp, purpose: AMQP 0-9-1 and AMQP 1.0
+Node: rabbit@rmq-2, interface: [::], port: 15692, protocol: http/prometheus, purpose: Prometheus exporter API over HTTP
+Node: rabbit@rmq-2, interface: [::], port: 15672, protocol: http, purpose: HTTP API
+Node: rabbit@rmq-2, interface: [::], port: 25672, protocol: clustering, purpose: inter-node and CLI tool communication
+Node: rabbit@rmq-2, interface: [::], port: 5672, protocol: amqp, purpose: AMQP 0-9-1 and AMQP 1.0
+Node: rabbit@rmq-3, interface: [::], port: 15692, protocol: http/prometheus, purpose: Prometheus exporter API over HTTP
+Node: rabbit@rmq-3, interface: [::], port: 15672, protocol: http, purpose: HTTP API
+Node: rabbit@rmq-3, interface: [::], port: 25672, protocol: clustering, purpose: inter-node and CLI tool communication
+Node: rabbit@rmq-3, interface: [::], port: 5672, protocol: amqp, purpose: AMQP 0-9-1 and AMQP 1.0
+
+Feature flags
+
+Flag: classic_mirrored_queue_version, state: enabled
+Flag: classic_queue_type_delivery_support, state: enabled
+Flag: detailed_queues_endpoint, state: enabled
+Flag: direct_exchange_routing_v2, state: enabled
+Flag: drop_unroutable_metric, state: enabled
+Flag: empty_basic_get_metric, state: enabled
+Flag: feature_flags_v2, state: enabled
+Flag: implicit_default_bindings, state: enabled
+Flag: khepri_db, state: enabled
+Flag: listener_records_in_ets, state: enabled
+Flag: maintenance_mode_status, state: enabled
+Flag: message_containers, state: enabled
+Flag: message_containers_deaths_v2, state: enabled
+Flag: quorum_queue, state: enabled
+Flag: quorum_queue_non_voters, state: enabled
+Flag: rabbit_exchange_type_local_random, state: enabled
+Flag: rabbitmq_4.0.0, state: enabled
+Flag: rabbitmq_4.1.0, state: enabled
+Flag: rabbitmq_4.2.0, state: enabled
+Flag: rabbitmq_4.3.0, state: enabled
+Flag: rabbitmq_4.4.0, state: enabled
+Flag: restart_streams, state: enabled
+Flag: stream_filtering, state: enabled
+Flag: stream_queue, state: enabled
+Flag: stream_sac_coordinator_unblock_group, state: enabled
+Flag: stream_single_active_consumer, state: enabled
+Flag: stream_update_config_command, state: enabled
+Flag: tie_binding_to_dest_with_keep_while_cond, state: enabled
+Flag: topic_binding_projection_v4, state: enabled
+Flag: topic_binding_projection_v5, state: enabled
+Flag: track_qq_members_uids, state: enabled
+Flag: tracking_records_in_ets, state: enabled
+Flag: user_limits, state: enabled
+Flag: virtual_host_metadata, state: enabled
+
+## Memoria tras el arranque — 21:30:56
+gobook-rmq-1  95.73MiB / 512MiB
+gobook-rmq-2  97.07MiB / 512MiB
+gobook-rmq-3  101MiB / 512MiB
+RAM disponible host MiB: 2669
+## Contenedores existentes (sin cambios)
+gobook-kafka-ui  Up 2 hours
+gobook-kafka-3  Up 2 hours (healthy)
+gobook-kafka-2  Up 2 hours (healthy)
+gobook-kafka-1  Up 2 hours (healthy)
+gobook-rabbitmq  Up 4 hours (healthy)
+gobook-postgres  Up 3 days (healthy)

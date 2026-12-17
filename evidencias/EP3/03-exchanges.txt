@@ -1,0 +1,16 @@
+# Exchanges del vhost gobook — 2026-12-16 21:07:01 -03
+# Comando: rabbitmqctl list_exchanges -p gobook name type durable  ((default) = exchange sin nombre)
+name                        type     durable
+(default)                   direct   true
+amq.direct                  direct   true
+amq.fanout                  fanout   true
+amq.headers                 headers  true
+amq.match                   headers  true
+amq.rabbitmq.trace          topic    true
+amq.topic                   topic    true
+gobook.notifications        topic    true
+gobook.notifications.dlx    direct   true
+gobook.notifications.retry  direct   true
+gobook.reports              direct   true
+gobook.reports.dlx          direct   true
+gobook.reports.retry        direct   true

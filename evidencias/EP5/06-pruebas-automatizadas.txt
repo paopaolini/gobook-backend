@@ -1,0 +1,11 @@
+# Pruebas automatizadas EP5 (informes Surefire reales) — generado 2026-12-16 21:10 -03
+## gobook-analytics-service
+ name="cl.gobook.gobook_analytics_service.AnalyticsKafkaIntegrationTests" tests="1" errors="0" skipped="0" failures="0"  fecha_informe=2026-12-16 19:39
+ name="cl.gobook.gobook_analytics_service.AnalyticsServiceTests" tests="3" errors="0" skipped="0" failures="0"  fecha_informe=2026-12-16 19:39
+## gobook-kafka-admin-service
+ name="cl.gobook.gobook_kafka_admin_service.controller.KafkaAdminSecurityTests" tests="9" errors="0" skipped="0" failures="0"  fecha_informe=2026-12-16 20:01
+ name="cl.gobook.gobook_kafka_admin_service.service.KafkaAdminIntegrationTests" tests="3" errors="0" skipped="0" failures="0"  fecha_informe=2026-12-16 20:01
+ name="cl.gobook.gobook_kafka_admin_service.service.TopicPolicyTests" tests="3" errors="0" skipped="0" failures="0"  fecha_informe=2026-12-16 20:01
+## gobook-reading-service (productor Kafka y compatibilidad)
+ name="cl.gobook.gobook_reading_service.kafka.ReadingEventsProducerTests" tests="4" errors="0" skipped="0" failures="0"  fecha_informe=2026-12-16 19:34
+ name="cl.gobook.gobook_reading_service.service.ReadingServiceUnitTests" tests="10" errors="0" skipped="0" failures="0"  fecha_informe=2026-12-16 19:34

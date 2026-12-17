@@ -1,0 +1,32 @@
+# Pruebas automatizadas EP3 (informes Surefire reales) — generado 2026-12-16 21:09 -03
+#
+# NOTAS DE TRAZABILIDAD (no se alteró ningún resultado):
+# - Reading 19:01: regresión completa ejecutada por el propietario (65/65 BUILD SUCCESS en esa ejecución).
+# - MessagingProfileIsolationTests (20:03): ejecución local SIN credenciales de PostgreSQL en el entorno
+#   (error de conexión de Flyway, no de la aplicación); sobrescribió el 1/1 de la regresión de las 19:01.
+#   REPETIDA 2026-12-16 21:25 con credenciales (solo POSTGRES_READING_PASSWORD, sin SPRING_PROFILES_ACTIVE,
+#   Maven offline): tests=2 failures=0 errors=0 skipped=0; 0 migraciones aplicadas (esquema sin cambios).
+#   Verifica que sin perfiles no existen beans AMQP (EP3) ni productor/tópicos Kafka (EP5).
+# - RabbitAdminBrokerIntegrationTests (19:16): anterior a los endpoints de listado; pendiente en la regresión final.
+#
+## gobook-notification-service
+ name="cl.gobook.gobook_notification_service.NotificationBrokerIntegrationTests" tests="3" errors="0" skipped="0" failures="0"    fecha_informe=2026-12-16 17:44
+ name="cl.gobook.gobook_notification_service.NotificationServiceTests" tests="5" errors="0" skipped="0" failures="0"    fecha_informe=2026-12-16 17:44
+## gobook-rabbitmq-admin-service
+ name="cl.gobook.gobook_rabbitmq_admin_service.ApplicationContextStartupTests" tests="1" errors="0" skipped="0" failures="0"  fecha_informe=2026-12-16 20:39
+ name="cl.gobook.gobook_rabbitmq_admin_service.controller.RabbitAdminSecurityTests" tests="12" errors="0" skipped="0" failures="0"  fecha_informe=2026-12-16 20:38
+ name="cl.gobook.gobook_rabbitmq_admin_service.service.RabbitAdminBrokerIntegrationTests" tests="7" errors="0" skipped="0" failures="0"  fecha_informe=2026-12-16 19:16
+ name="cl.gobook.gobook_rabbitmq_admin_service.service.RabbitManagementQueryServiceTests" tests="5" errors="0" skipped="0" failures="0"  fecha_informe=2026-12-16 20:38
+ name="cl.gobook.gobook_rabbitmq_admin_service.service.ResourceNamePolicyTests" tests="3" errors="0" skipped="0" failures="0"  fecha_informe=2026-12-16 20:38
+## gobook-reading-service (regresión completa + suites de mensajería)
+ name="cl.gobook.gobook_reading_service.GobookReadingServiceApplicationTests" tests="1" errors="0" skipped="0" failures="0"  fecha_informe=2026-12-16 19:01
+ name="cl.gobook.gobook_reading_service.kafka.ReadingEventsProducerTests" tests="4" errors="0" skipped="0" failures="0"  fecha_informe=2026-12-16 19:34
+ name="cl.gobook.gobook_reading_service.MessagingProfileIsolationTests" tests="2" errors="2" skipped="0" failures="0"  fecha_informe=2026-12-16 20:03
+ name="cl.gobook.gobook_reading_service.messaging.ReportsBrokerIntegrationTests" tests="5" errors="0" skipped="0" failures="0"  fecha_informe=2026-12-16 19:01
+ name="cl.gobook.gobook_reading_service.messaging.reports.ReportRequestListenerTests" tests="8" errors="0" skipped="0" failures="0"  fecha_informe=2026-12-16 19:01
+ name="cl.gobook.gobook_reading_service.messaging.support.DeliveryFailureHandlerTests" tests="8" errors="0" skipped="0" failures="0"  fecha_informe=2026-12-16 19:01
+ name="cl.gobook.gobook_reading_service.repository.ReadingPersistenceTests" tests="9" errors="0" skipped="0" failures="0"  fecha_informe=2026-12-16 19:01
+ name="cl.gobook.gobook_reading_service.security.CognitoAuthoritiesConverterTests" tests="5" errors="0" skipped="0" failures="0"  fecha_informe=2026-12-16 19:01
+ name="cl.gobook.gobook_reading_service.security.ServiceJwtSecurityTests" tests="10" errors="0" skipped="0" failures="0"  fecha_informe=2026-12-16 19:01
+ name="cl.gobook.gobook_reading_service.service.ReadingServiceUnitTests" tests="10" errors="0" skipped="0" failures="0"  fecha_informe=2026-12-16 19:34
+ name="cl.gobook.gobook_reading_service.service.ReportServiceUnitTests" tests="8" errors="0" skipped="0" failures="0"  fecha_informe=2026-12-16 19:01

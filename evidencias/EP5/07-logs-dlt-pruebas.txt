@@ -1,0 +1,4 @@
+# Logs DLT de la prueba AnalyticsKafkaIntegrationTests (EmbeddedKafka, ejecución real; complementa la verificación en el clúster)
+# Origen: salida de ./mvnw -o test en gobook-analytics-service. Solo líneas de auditoría DLT (sin contenido de mensajes).
+DLT: topic=gobook.reading.events.dlt partition=2 offset=0 origen=gobook.reading.events offsetOrigen=2 excepción=org.springframework.kafka.support.serializer.DeserializationException
+DLT: topic=gobook.review.events.dlt partition=2 offset=0 origen=gobook.review.events offsetOrigen=0 excepción=org.springframework.kafka.listener.ListenerExecutionFailedException

@@ -1,0 +1,9 @@
+# Bindings del vhost gobook — 2026-12-16 21:06:09 -03
+# Comando: rabbitmqctl list_bindings -p gobook source_name destination_name destination_kind routing_key
+source_name                 destination_name                     destination_kind  routing_key
+gobook.reports.dlx          gobook.reports.generate.dlq          queue             report.generate.dlq
+gobook.reports              gobook.reports.generate              queue             report.generate
+gobook.notifications        gobook.notifications.dispatch        queue             notification.#
+gobook.notifications.dlx    gobook.notifications.dispatch.dlq    queue             notification.dispatch.dlq
+gobook.notifications.retry  gobook.notifications.dispatch.retry  queue             notification.dispatch.retry
+gobook.reports.retry        gobook.reports.generate.retry        queue             report.generate.retry

@@ -1,0 +1,5 @@
+# DLT en el clúster real: gobook.review.events.dlt — 2026-12-16 21:21:25 -03
+# Mensaje inválido de demostración (clave demo-invalid) publicado 21:20:11; solo cabeceras de diagnóstico
+kafka_dlt-exception-fqcn:org.springframework.kafka.listener.ListenerExecutionFailedException
+kafka_dlt-exception-cause-fqcn:cl.gobook.gobook_analytics_service.service.InvalidEventException
+kafka_dlt-original-topic:gobook.review.events

@@ -1,0 +1,15 @@
+# Usuarios, etiquetas y permisos (mínimo privilegio) — 2026-12-16 21:06:34 -03
+# Sin contraseñas: rabbitmqctl solo lista nombre y etiquetas
+## rabbitmqctl list_users
+user                    tags
+gobook_mq_admin         [administrator]
+gobook_notification_mq  []
+gobook_rabbitadmin_mq   [management]
+gobook_reading_mq       []
+
+## rabbitmqctl list_permissions -p gobook
+user                    configure                                      write                                          read
+gobook_mq_admin         .*                                             .*                                             .*
+gobook_notification_mq  ^gobook\.notifications(\..+)?$                 ^gobook\.notifications(\..+)?$                 ^gobook\.notifications(\..+)?$
+gobook_rabbitadmin_mq   ^gobook\.(?!(reports|notifications)(\.|$)).+$  ^gobook\.(?!(reports|notifications)(\.|$)).+$  ^gobook\.(?!(reports|notifications)(\.|$)).+$
+gobook_reading_mq       ^gobook\.reports(\..+)?$                       ^gobook\.(reports(\..+)?|notifications)$       ^gobook\.reports(\..+)?$

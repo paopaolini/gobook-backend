@@ -1,0 +1,3 @@
+# Clúster Kafka: brokers registrados en ZooKeeper — 2026-12-16 21:12:12 -03
+## zookeeper-shell localhost:2181 ls /brokers/ids
+[1, 2, 3]

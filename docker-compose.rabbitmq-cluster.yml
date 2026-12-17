@@ -1,0 +1,80 @@
+# goBook - EP5: clúster RabbitMQ de 3 nodos (misma imagen 4.4.2 fijada por digest que EP3).
+#
+# Proyecto Compose independiente ("gobook-rabbitmq-cluster"): no modifica el broker
+# de EP3 (gobook-rabbitmq) ni su volumen gobook_rabbitmq_data.
+#
+# Uso (desde gobook-backend/):
+#   docker compose -f docker-compose.rabbitmq-cluster.yml up -d --pull never
+#
+# Formación del clúster: peer discovery classic_config (infra/rabbitmq/cluster/conf.d).
+# Cookie Erlang compartida solo por variable de entorno (RABBITMQ_CLUSTER_COOKIE en .env,
+# nunca versionada); limitación: visible para usuarios con acceso al daemon de Docker.
+# Puertos solo en 127.0.0.1: AMQP 5673-5675 y Management 15673-15675.
+
+name: gobook-rabbitmq-cluster
+
+x-rmq-common: &rmq-common
+  image: docker.io/library/rabbitmq:4.4.2-management-alpine@sha256:53c360f1f7622315f4c38615bc3b6f52a4cbfe331f248049083e5a80a73be38a
+  restart: unless-stopped
+  mem_limit: 512m
+  networks:
+    - rmq-cluster-net
+  healthcheck:
+    test: ["CMD-SHELL", "rabbitmq-diagnostics -q check_running && rabbitmq-diagnostics -q check_local_alarms"]
+    interval: 15s
+    timeout: 10s
+    retries: 10
+    start_period: 40s
+
+x-rmq-env: &rmq-env
+  RABBITMQ_DEFAULT_USER: gobook_mq_cluster_admin
+  RABBITMQ_DEFAULT_PASS: ${RABBITMQ_CLUSTER_ADMIN_PASSWORD:?Required}
+  RABBITMQ_DEFAULT_VHOST: gobook
+  RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS: "-setcookie ${RABBITMQ_CLUSTER_COOKIE:?Required}"
+  RABBITMQ_CTL_ERL_ARGS: "-setcookie ${RABBITMQ_CLUSTER_COOKIE:?Required}"
+
+services:
+  rmq-1:
+    <<: *rmq-common
+    container_name: gobook-rmq-1
+    hostname: rmq-1
+    environment: *rmq-env
+    ports:
+      - "127.0.0.1:5673:5672"
+      - "127.0.0.1:15673:15672"
+    volumes:
+      - rmq_1_data:/var/lib/rabbitmq
+      - ./infra/rabbitmq/cluster/conf.d/10-gobook-cluster.conf:/etc/rabbitmq/conf.d/10-gobook-cluster.conf:ro,z
+
+  rmq-2:
+    <<: *rmq-common
+    container_name: gobook-rmq-2
+    hostname: rmq-2
+    environment: *rmq-env
+    ports:
+      - "127.0.0.1:5674:5672"
+      - "127.0.0.1:15674:15672"
+    volumes:
+      - rmq_2_data:/var/lib/rabbitmq
+      - ./infra/rabbitmq/cluster/conf.d/10-gobook-cluster.conf:/etc/rabbitmq/conf.d/10-gobook-cluster.conf:ro,z
+
+  rmq-3:
+    <<: *rmq-common
+    container_name: gobook-rmq-3
+    hostname: rmq-3
+    environment: *rmq-env
+    ports:
+      - "127.0.0.1:5675:5672"
+      - "127.0.0.1:15675:15672"
+    volumes:
+      - rmq_3_data:/var/lib/rabbitmq
+      - ./infra/rabbitmq/cluster/conf.d/10-gobook-cluster.conf:/etc/rabbitmq/conf.d/10-gobook-cluster.conf:ro,z
+
+volumes:
+  rmq_1_data:
+  rmq_2_data:
+  rmq_3_data:
+
+networks:
+  rmq-cluster-net:
+    driver: bridge

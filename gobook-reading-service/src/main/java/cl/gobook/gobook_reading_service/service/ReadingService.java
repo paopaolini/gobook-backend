@@ -5,6 +5,8 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -23,6 +25,10 @@ import cl.gobook.gobook_reading_service.dto.ReadingDtos.UpdateReviewRequest;
 import cl.gobook.gobook_reading_service.entity.LibraryEntry;
 import cl.gobook.gobook_reading_service.entity.Review;
 import cl.gobook.gobook_reading_service.enums.ReadingStatus;
+import cl.gobook.gobook_reading_service.events.ReadingDomainEvents.LibraryChange;
+import cl.gobook.gobook_reading_service.events.ReadingDomainEvents.LibraryEntryChanged;
+import cl.gobook.gobook_reading_service.events.ReadingDomainEvents.ReviewChange;
+import cl.gobook.gobook_reading_service.events.ReadingDomainEvents.ReviewChanged;
 import cl.gobook.gobook_reading_service.repository.LibraryEntryRepository;
 import cl.gobook.gobook_reading_service.repository.ReviewRepository;
 
@@ -40,10 +46,29 @@ public class ReadingService {
 
     private final LibraryEntryRepository libraryRepository;
     private final ReviewRepository reviewRepository;
+    private final ApplicationEventPublisher events;
 
     public ReadingService(LibraryEntryRepository libraryRepository, ReviewRepository reviewRepository) {
+        this(libraryRepository, reviewRepository, event -> { });
+    }
+
+    /** EP5: los cambios se publican como eventos de dominio (a Kafka solo tras el commit, perfil kafka). */
+    @Autowired
+    public ReadingService(LibraryEntryRepository libraryRepository, ReviewRepository reviewRepository,
+            ApplicationEventPublisher events) {
         this.libraryRepository = libraryRepository;
         this.reviewRepository = reviewRepository;
+        this.events = events;
+    }
+
+    private void libraryEvent(LibraryChange type, LibraryEntry e) {
+        events.publishEvent(new LibraryEntryChanged(type, e.getId(), e.getUserId(), e.getBookId(),
+                e.getStatus().name(), Instant.now()));
+    }
+
+    private void reviewEvent(ReviewChange type, Review r) {
+        events.publishEvent(new ReviewChanged(type, r.getId(), r.getUserId(), r.getBookId(), r.getRating(),
+                Instant.now()));
     }
 
     // ---------- Biblioteca ----------
@@ -76,7 +101,9 @@ public class ReadingService {
         }
         LibraryEntry entry = new LibraryEntry(userId, bookId, null, status);
         entry.setCompletedAt(status == ReadingStatus.COMPLETED ? Instant.now() : null);
-        return toResponse(libraryRepository.saveAndFlush(entry));
+        LibraryEntry saved = libraryRepository.saveAndFlush(entry);
+        libraryEvent(LibraryChange.LIBRARY_ENTRY_ADDED, saved);
+        return toResponse(saved);
     }
 
     /** D5: completedAt se asigna al pasar a COMPLETED y se limpia al salir de ese estado. */
@@ -93,7 +120,9 @@ public class ReadingService {
             entry.setCompletedAt(null);
         }
         entry.setStatus(newStatus);
-        return toResponse(libraryRepository.saveAndFlush(entry));
+        LibraryEntry saved = libraryRepository.saveAndFlush(entry);
+        libraryEvent(LibraryChange.READING_STATUS_CHANGED, saved);
+        return toResponse(saved);
     }
 
     // ---------- Reseñas ----------
@@ -116,7 +145,9 @@ public class ReadingService {
             throw new ApiException(HttpStatus.CONFLICT, "REVIEW_ALREADY_EXISTS",
                     "The user already reviewed this book.");
         }
-        return toResponse(reviewRepository.saveAndFlush(new Review(userId, bookId, content, rating)), userId);
+        Review saved = reviewRepository.saveAndFlush(new Review(userId, bookId, content, rating));
+        reviewEvent(ReviewChange.REVIEW_CREATED, saved);
+        return toResponse(saved, userId);
     }
 
     @Transactional
@@ -128,13 +159,17 @@ public class ReadingService {
         if (request != null && request.rating() != null) {
             review.setRating(validRating(request.rating()));
         }
-        return toResponse(reviewRepository.saveAndFlush(review), userId);
+        Review saved = reviewRepository.saveAndFlush(review);
+        reviewEvent(ReviewChange.REVIEW_UPDATED, saved);
+        return toResponse(saved, userId);
     }
 
     /** D7: eliminación física (el esquema no contempla soft delete). */
     @Transactional
     public void deleteReview(UUID userId, UUID reviewId) {
-        reviewRepository.delete(ownReview(userId, reviewId));
+        Review review = ownReview(userId, reviewId);
+        reviewRepository.delete(review);
+        reviewEvent(ReviewChange.REVIEW_DELETED, review);
     }
 
     @Transactional(readOnly = true)
